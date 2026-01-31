@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Recognition System 🍲</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f0f9ff; padding: 30px; text-align: center; }
+  h1 { color: #0078d7; }
+  form { margin-top: 20px; padding: 20px; background: white; display: inline-block; border-radius: 10px; }
+  input[type="file"], input[type="number"] { margin: 10px 0; padding: 8px; width: 200px; }
+  button { padding: 8px 15px; background: #0078d7; color: white; border: none; cursor: pointer; border-radius: 5px; }
+  button:hover { background: #005fa3; }
+  img { margin-top: 20px; max-width: 300px; border-radius: 10px; display: none; }
+  .result { margin-top: 20px; background: #fff; padding: 20px; border-radius: 10px; display: none; text-align: left; }
+  table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+  th { background-color: #0078d7; color: white; }
+</style>
+</head>
+<body>
+
+<h1>🍲 Food Recognition System</h1>
+
+<form id="uploadForm">
+  <input type="file" name="image" accept="image/*" required /><br>
+  <input type="number" name="portion_g" placeholder="Portion (g)" value="100" /><br>
+  <button type="submit">Analyze Food</button>
+</form>
+
+<img id="preview" />
+
+<div class="result" id="resultCard">
+  <h2 id="foodName"></h2>
+  <p id="confidence"></p>
+  <table id="nutritionTable">
+    <thead><tr><th>Nutrient</th><th>Amount</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+const form = document.getElementById('uploadForm');
+const preview = document.getElementById('preview');
+const resultCard = document.getElementById('resultCard');
+const foodName = document.getElementById('foodName');
+const confidence = document.getElementById('confidence');
+const nutritionTable = document.getElementById('nutritionTable').querySelector('tbody');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const formData = new FormData(form);
+  const file = formData.get('image');
+
+  if (file) {
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+  }
+
+  foodName.textContent = 'Analyzing...';
+  confidence.textContent = '';
+  resultCard.style.display = 'none';
+  nutritionTable.innerHTML = '';
+
+  try {
+    const res = await fetch('/predict', { method: 'POST', body: formData });
+    const data = await res.json();
+
+    if (data.error) {
+      foodName.textContent = '❌ ' + data.error;
+      resultCard.style.display = 'none';
+      return;
+    }
+
+    resultCard.style.display = 'block';
+    foodName.textContent = data.food.toUpperCase();
+    confidence.textContent = `Confidence: ${(data.confidence * 100).toFixed(2)}%`;
+
+    nutritionTable.innerHTML = ''; // clear previous rows
+    for (const [key, value] of Object.entries(data.nutrition || {})) {
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${key}</td><td>${value.toFixed(2)}</td>`;
+      nutritionTable.appendChild(row);
+    }
+  } catch (err) {
+    foodName.textContent = '❌ Error analyzing image';
+    resultCard.style.display = 'none';
+    console.error(err);
+  }
+});
+</script>
+
+</body>
+</html>
