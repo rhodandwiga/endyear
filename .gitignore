@@ -73,3 +73,10 @@ Thumbs.db
 # Optional: datasets or outputs (uncomment if you store large datasets outside git)
 # data/
 # models/
+
+# Large datasets
+Food13/
+yolo_dataset/
+
+# Model files
+*.pt

@@ -4,6 +4,38 @@ from tensorflow.keras.preprocessing.image import ImageDataGenerator
 from sklearn.utils.class_weight import compute_class_weight
 from sklearn.metrics import confusion_matrix, classification_report
 import numpy as np
+import os
+import shutil
+
+# ----------------------------
+# 0️⃣ Merge Collected Data
+# ----------------------------
+DATA_ROOT = r"C:\Users\dell7470\OneDrive\Desktop\machine training"
+COLLECTED_DIR = os.path.join(DATA_ROOT, "CollectedData", "train")
+TRAIN_DST_DIR = os.path.join(DATA_ROOT, "Food13", "train")
+
+if os.path.exists(COLLECTED_DIR):
+    print(f"Checking for new data in {COLLECTED_DIR}...")
+    for class_name in os.listdir(COLLECTED_DIR):
+        class_src = os.path.join(COLLECTED_DIR, class_name)
+        if not os.path.isdir(class_src): continue
+        
+        class_dst = os.path.join(TRAIN_DST_DIR, class_name)
+        os.makedirs(class_dst, exist_ok=True)
+        
+        for filename in os.listdir(class_src):
+            src_file = os.path.join(class_src, filename)
+            dst_file = os.path.join(class_dst, filename)
+            
+            if not os.path.exists(dst_file):
+                try:
+                    shutil.move(src_file, dst_file)
+                    print(f"Integrating new training data: {class_name}/{filename}")
+                except Exception as e:
+                    print(f"Error moving {filename}: {e}")
+    
+    # Optional: cleanup empty dirs
+    print("New data integration complete.")
 
 # ----------------------------
 # 1️⃣ Paths to dataset splits
